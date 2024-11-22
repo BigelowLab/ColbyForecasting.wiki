@@ -21,7 +21,7 @@
 
 ## The relationship between R and RStudio
 
-![R and RStudio](R-Rstudio.png)
+![R and RStudio](R-RStudio.png)
 
 # Syllabus
 1. Intro to R, RStudio and basic plotting

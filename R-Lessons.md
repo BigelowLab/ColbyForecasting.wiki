@@ -15,7 +15,8 @@
 
 # Syllabus
 1. Intro to R, RStudio and basic plotting
-
+   + R versus RStudio
+   + basic data types
 2. Loading and plotting environmental data (1D and 2D)
    + Extract data for points
    + Extract and plot a time series?

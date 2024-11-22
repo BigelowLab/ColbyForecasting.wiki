@@ -1,3 +1,19 @@
+# Resources
+
+[RSeek](https://rseek.org/) R-centric search engine
+
+[Handy Tandy Tutorials](https://github.com/BigelowLab/handytandy) Home-grown tutorials
+
+[Tidy Models](https://www.tidymodels.org/) The belly of the beast with great tutorials.
+
+[Tidy Modeling with R](https://www.tmwr.org/) The original with really good slow-it-down-and-understand tutorials.
+
+[TidySDM](https://evolecolgroup.github.io/tidysdm/articles/a0_tidysdm_overview.html) Tidy modeling with spatial data (that's us!)
+
+[Geocomputation with R](https://r.geocompx.org/index.html) An excellent modern guide to working with spatial data.
+
+
+# Syllabus
 1. Intro to R, basic plotting
 
 2. Loading and plotting environmental data (1D and 2D)

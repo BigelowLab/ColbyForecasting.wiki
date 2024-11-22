@@ -14,7 +14,7 @@
 
 
 # Syllabus
-1. Intro to R, basic plotting
+1. Intro to R, RStudio and basic plotting
 
 2. Loading and plotting environmental data (1D and 2D)
    + Extract data for points

@@ -13,6 +13,16 @@
 [Geocomputation with R](https://r.geocompx.org/index.html) An excellent modern guide to working with spatial data.
 
 
+# Helpful paradigms to keep in mind
+
+## Data types (shapes?)
+
+![R data types](R-data-types.png)
+
+## The relationship between R and RStudio
+
+![R and RStudio](R-Rstudio.png)
+
 # Syllabus
 1. Intro to R, RStudio and basic plotting
    + R versus RStudio

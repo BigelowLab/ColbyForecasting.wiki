@@ -17,7 +17,8 @@
 
 ## Data types (shapes?)
 
-![R data types](R-data-types.png)
+<img src="R-data-types.png" width=50%>
+
 
 ## The relationship between R and RStudio
 

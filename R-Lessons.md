@@ -1,3 +1,5 @@
+> "According to the ancient Chinese proverb, A journey of a thousand miles must begin with a single step." ~ John F. Kennedy
+
 # Resources
 
 [RSeek](https://rseek.org/) R-centric search engine
@@ -12,16 +14,6 @@
 
 [Geocomputation with R](https://r.geocompx.org/index.html) An excellent modern guide to working with spatial data.
 
-
-# Helpful paradigms to keep in mind
-
-## Data types (shapes?)
-
-<img src="R-data-types.png" width=70%>
-
-## The relationship between R and RStudio
-
-<img src="R-RStudio.png" width=70%>
 
 # Syllabus
 1. Intro to R, RStudio and basic plotting
@@ -54,3 +46,13 @@
    + 2075 RCP 4.5
    + 2055 RCP 8.5
    + 2075 RCP 8.5
+
+# Helpful paradigms to keep in mind
+
+## Data types (shapes?)
+
+<img src="R-data-types.png" width=70%>
+
+## The relationship between R and RStudio
+
+<img src="R-RStudio.png" width=70%>

@@ -17,12 +17,11 @@
 
 ## Data types (shapes?)
 
-<img src="R-data-types.png" width=50%>
-
+<img src="R-data-types.png" width=70%>
 
 ## The relationship between R and RStudio
 
-![R and RStudio](R-RStudio.png)
+<img src="R-RStudio.png" width=70%>
 
 # Syllabus
 1. Intro to R, RStudio and basic plotting

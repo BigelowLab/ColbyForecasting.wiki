@@ -1,0 +1,28 @@
+---
+title: "Brickman data"
+output: github_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+path = "/mnt/ecocast/projects/ColbyForecasting/ColbyForecasting2025"
+orig_path = setwd(path)
+source("setup.R", local = knitr::knit_global())
+setwd(orig_path)
+```
+
+What we call the "Brickman" data, is a suite of outputs of model runs using the [BNAM](https://publications.gc.ca/site/eng/9.863983/publication.html).  Runs were made for "PRESENT" (1982–2013), 2055 and 2075.  For the latter two parameters were set to account for two scenarios: [RCP4.5](https://en.wikipedia.org/wiki/Representative_Concentration_Pathway#RCP_4.5) (intermediate case) and [RCP8.5](https://en.wikipedia.org/wiki/Representative_Concentration_Pathway#RCP_8.5) (business as usual case). For all years and scenarios both annual mean and monthly mean projections were produced.
+
+We have developed a small database of of these scenarios and years, and we provide tools to allow you so easily read these into data objects that you can manipulate.
+
+First we can read in a small table (aka database) that provides information about the files we have provided.
+
+```{r read_database}
+DB = brickman_database() |>
+  print()
+```
+Your might be wondering "what are these variables?"  Some details can be found by calling `brickman_variables()`,
+
+```{r layers}
+brickman_variables("all")
+```

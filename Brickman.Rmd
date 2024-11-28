@@ -17,9 +17,9 @@ What we call the "Brickman" data, is a suite of outputs of model runs using the 
 
 This is a [link to the paper](https://online.ucpress.edu/elementa/article/9/1/00055/116900/Projections-of-physical-conditions-in-the-Gulf-of) describing the model construction and outputs.
 
-# What we have on hand
+# What model data do we have on hand?
 
-We have developed a small database of of these scenarios and years, and we provide tools to allow you so easily read these into data objects that you can manipulate.
+We have developed a small database of these scenarios and years, and we provide tools to allow you so easily read these into data objects that you can manipulate.
 
 First we can read in a small table (aka database) that provides information about the files we have provided.
 
@@ -36,7 +36,7 @@ brickman_variables("all")
 
 # Read Brickman model data into R
 
-Read in model data by first filtering the database to just the files you want.  It's important to keep in mind that to keep things simple you'll want to read in "shape" compatible groups.  For instance, it is complicated to read into one R object a dataset that mixes single-layer static variables (like depth) with multi-layer variables (like monthly SST).
+Read in model data by first filtering the database to just the files you want.  It's important to keep in mind that to keep things simple you'll want to read in "shape" compatible groups.  For instance, it is complicated to read into one R object a dataset that mixes single-layer static variables (like depth) with multi-layer variables (like monthly SST).  So, we have put some restrictions on the groupings you can read in one go.
 
 Let's start by reading in the static variables.
 ```{r read_brickman}
@@ -46,14 +46,14 @@ static_vars = read_brickman(db)
 static_vars
 ```
 
-OK, we read two static variable: `depth` and `mask`.  The printout shows a statistical summary of each variable including how many NAs (missing or "not available") values.  It also shows something about the geometry/dimensions. In this case our variables have just `x` (east-west) and `y` (south-north) dimensionalities.
+OK, we read two static variable: `depth` and `mask`.  The printout shows a statistical summary of each variable including how many NAs (missing or "not available") values.  Note that `mask` has pixel values of either `1` or `NA`. It also shows something about the geometry/dimensions. In this case our variables have just `x` (east-west) and `y` (south-north) dimensionalities.
 
-That's it.  Filter the database to what you want and then read the data.  And, now, we can do the usual stuff with the space-time arrays.  Of course, these are static variables meaning they don't change in time - there's no time-iness to them, but whatever.
+That's it.  Filter the database to what you want and then read the data.  And, now, we can do the usual stuff with the space-time arrays (aka `stars`).  Of course, these are static variables meaning they don't change in time - there's no time-iness to them, but whatever.
 ```{r plot_depth}
 plot(static_vars['depth'], axes = TRUE)
 ```
 
-Let's try some monthly data - say RCP85 for 2075.
+Let's try some non-static variables by loading monthly data - say RCP85 for 2075.  So, we filter the table and then read those variable.
 
 ```{r rcp85_2075}
 db = DB |>
@@ -64,7 +64,7 @@ x = read_brickman(db)
 x
 ```
 
-Whoa!  Seven variables and now with a third dimension ("month").  Let's plot the time series for the sea floor temperature (`Tbtm`).
+Whoa!  Eight variables and now with a third dimension ("month"). Things get complicated in a hurry, but no worries.  Let's plot the time series for the sea floor temperature (`Tbtm`).
 
 ```{r plot_Tbtm}
 plot(x['Tbtm'], axes = FALSE)
@@ -84,3 +84,26 @@ plot(x['Tbtm'] |> dplyr::filter(month == "Jan"), axes = FALSE, reset = FALSE)
 plot(sf::st_geometry(buoys), col = "orange", pch = 20, add = TRUE)
 text(buoys, labels = buoys$id, adj = c(1,1), col = "blue", cex = 0.8)
 ```
+
+Now we can extract the data for each month (12) and each variable (8) for each buoy (6). There are two shapes of results you can request. "long" form (the default) in which each row holds one variable for one month for each point.  It will have 12 x 8 x 6 = `r 12*8*6` rows. It may feel awkward to work with long form data at first, but this form is super handy when manipulating data.  The other form, "wide", has more human-eye appeal because each row has the data for one point at one month but has all of the variables.  "wide" form results will have 12 x 6 = `r 12*6` rows.  We'll extract each for below to compare.
+
+First the default "long" form.  
+
+```{r extract_long}
+long_values = extract_brickman(x, buoys)
+long_values
+```
+
+Each row holds just one measurement for one variable, and, as predicted, we have 12 x 8 x 6 = `r 12*8*6` rows.
+
+Now let's extract the same data, but this time to a "wide" form. Note that we end up with the predicted 12 x 6 = `r 12*6` rows.  Now we have all 8 variable measurements per point per month on a single row.
+```{r extract_wide}
+wide_values = extract_brickman(x, buoys, form = "wide")
+wide_values
+```
+
+Just what you want to do with the data may help you determine which form you prefer.
+
+
+
+

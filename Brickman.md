@@ -18,11 +18,11 @@ This is a [link to the
 paper](https://online.ucpress.edu/elementa/article/9/1/00055/116900/Projections-of-physical-conditions-in-the-Gulf-of)
 describing the model construction and outputs.
 
-# What we have on hand
+# What model data do we have on hand?
 
-We have developed a small database of of these scenarios and years, and
-we provide tools to allow you so easily read these into data objects
-that you can manipulate.
+We have developed a small database of these scenarios and years, and we
+provide tools to allow you so easily read these into data objects that
+you can manipulate.
 
 First we can read in a small table (aka database) that provides
 information about the files we have provided.
@@ -83,7 +83,8 @@ want. It’s important to keep in mind that to keep things simple you’ll
 want to read in “shape” compatible groups. For instance, it is
 complicated to read into one R object a dataset that mixes single-layer
 static variables (like depth) with multi-layer variables (like monthly
-SST).
+SST). So, we have put some restrictions on the groupings you can read in
+one go.
 
 Let’s start by reading in the static variables.
 
@@ -106,14 +107,15 @@ static_vars
 
 OK, we read two static variable: `depth` and `mask`. The printout shows
 a statistical summary of each variable including how many NAs (missing
-or “not available”) values. It also shows something about the
-geometry/dimensions. In this case our variables have just `x`
-(east-west) and `y` (south-north) dimensionalities.
+or “not available”) values. Note that `mask` has pixel values of either
+`1` or `NA`. It also shows something about the geometry/dimensions. In
+this case our variables have just `x` (east-west) and `y` (south-north)
+dimensionalities.
 
 That’s it. Filter the database to what you want and then read the data.
-And, now, we can do the usual stuff with the space-time arrays. Of
-course, these are static variables meaning they don’t change in time -
-there’s no time-iness to them, but whatever.
+And, now, we can do the usual stuff with the space-time arrays (aka
+`stars`). Of course, these are static variables meaning they don’t
+change in time - there’s no time-iness to them, but whatever.
 
 ``` r
 plot(static_vars['depth'], axes = TRUE)
@@ -121,7 +123,8 @@ plot(static_vars['depth'], axes = TRUE)
 
 ![](Brickman_files/figure-gfm/plot_depth-1.png)<!-- -->
 
-Let’s try some monthly data - say RCP85 for 2075.
+Let’s try some non-static variables by loading monthly data - say RCP85
+for 2075. So, we filter the table and then read those variable.
 
 ``` r
 db = DB |>
@@ -158,8 +161,9 @@ x
     ## y        1  89  46.08 -0.08226 WGS 84 FALSE        NULL [y]
     ## month    1  12     NA       NA     NA    NA Jan,...,Dec
 
-Whoa! Seven variables and now with a third dimension (“month”). Let’s
-plot the time series for the sea floor temperature (`Tbtm`).
+Whoa! Eight variables and now with a third dimension (“month”). Things
+get complicated in a hurry, but no worries. Let’s plot the time series
+for the sea floor temperature (`Tbtm`).
 
 ``` r
 plot(x['Tbtm'], axes = FALSE)
@@ -203,3 +207,65 @@ text(buoys, labels = buoys$id, adj = c(1,1), col = "blue", cex = 0.8)
 ```
 
 ![](Brickman_files/figure-gfm/plot_buoys-1.png)<!-- -->
+
+Now we can extract the data for each month (12) and each variable (8)
+for each buoy (6). There are two shapes of results you can request.
+“long” form (the default) in which each row holds one variable for one
+month for each point. It will have 12 x 8 x 6 = 576 rows. It may feel
+awkward to work with long form data at first, but this form is super
+handy when manipulating data. The other form, “wide”, has more human-eye
+appeal because each row has the data for one point at one month but has
+all of the variables. “wide” form results will have 12 x 6 = 72 rows.
+We’ll extract each for below to compare.
+
+First the default “long” form.
+
+``` r
+long_values = extract_brickman(x, buoys)
+long_values
+```
+
+    ## # A tibble: 576 × 4
+    ##    point name  month value
+    ##    <chr> <chr> <chr> <dbl>
+    ##  1 p1    MLD   Jan   28.2 
+    ##  2 p1    MLD   Feb   26.2 
+    ##  3 p1    MLD   Mar   14.4 
+    ##  4 p1    MLD   Apr    7.63
+    ##  5 p1    MLD   May    4.15
+    ##  6 p1    MLD   Jun    2.45
+    ##  7 p1    MLD   Jul    2.16
+    ##  8 p1    MLD   Aug    2.74
+    ##  9 p1    MLD   Sep    6.85
+    ## 10 p1    MLD   Oct   14.8 
+    ## # ℹ 566 more rows
+
+Each row holds just one measurement for one variable, and, as predicted,
+we have 12 x 8 x 6 = 576 rows.
+
+Now let’s extract the same data, but this time to a “wide” form. Note
+that we end up with the predicted 12 x 6 = 72 rows. Now we have all 8
+variable measurements per point per month on a single row.
+
+``` r
+wide_values = extract_brickman(x, buoys, form = "wide")
+wide_values
+```
+
+    ## # A tibble: 72 × 10
+    ##    point month   MLD  Sbtm   SSS   SST  Tbtm          U         V       Xbtm
+    ##    <chr> <chr> <dbl> <dbl> <dbl> <dbl> <dbl>      <dbl>     <dbl>      <dbl>
+    ##  1 p1    Jan   28.2   32.5  31.1  5.38  7.18 -0.00114    0.000563  0.000373 
+    ##  2 p1    Feb   26.2   32.2  31.2  3.94  6.23  0.000150   0.00149   0.000659 
+    ##  3 p1    Mar   14.4   32.0  30.8  3.72  5.61  0.000291  -0.00401   0.00141  
+    ##  4 p1    Apr    7.63  32.0  30.2  5.62  5.77  0.00138   -0.00406  -0.000471 
+    ##  5 p1    May    4.15  32.0  30.0  9.45  6.40  0.00124    0.000674  0.000503 
+    ##  6 p1    Jun    2.45  32.2  29.8 14.0   6.86  0.00120    0.00152   0.000690 
+    ##  7 p1    Jul    2.16  32.4  30.0 17.2   7.10  0.0000825  0.00151   0.000380 
+    ##  8 p1    Aug    2.74  32.4  30.3 18.5   7.24  0.0000935  0.000438 -0.0000370
+    ##  9 p1    Sep    6.85  32.4  30.5 17.5   7.42 -0.000390  -0.00102   0.000375 
+    ## 10 p1    Oct   14.8   32.4  30.7 14.2   8.06  0.000132  -0.000916  0.000586 
+    ## # ℹ 62 more rows
+
+Just what you want to do with the data may help you determine which form
+you prefer.

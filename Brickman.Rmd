@@ -3,7 +3,7 @@ title: "Brickman data"
 output: github_document
 ---
 
-```{r setup, include=FALSE}
+```{r setup, include=FALSE, warning = FALSE}
 knitr::opts_chunk$set(echo = TRUE)
 path = "/mnt/ecocast/projects/ColbyForecasting/ColbyForecasting2025"
 orig_path = setwd(path)
@@ -11,7 +11,13 @@ source("setup.R", local = knitr::knit_global())
 setwd(orig_path)
 ```
 
+# About
+
 What we call the "Brickman" data, is a suite of outputs of model runs using the [BNAM](https://publications.gc.ca/site/eng/9.863983/publication.html).  Runs were made for "PRESENT" (1982–2013), 2055 and 2075.  For the latter two parameters were set to account for two scenarios: [RCP4.5](https://en.wikipedia.org/wiki/Representative_Concentration_Pathway#RCP_4.5) (intermediate case) and [RCP8.5](https://en.wikipedia.org/wiki/Representative_Concentration_Pathway#RCP_8.5) (business as usual case). For all years and scenarios both annual mean and monthly mean projections were produced.
+
+This is a [link to the paper](https://online.ucpress.edu/elementa/article/9/1/00055/116900/Projections-of-physical-conditions-in-the-Gulf-of) describing the model construction and outputs.
+
+# What we have on hand
 
 We have developed a small database of of these scenarios and years, and we provide tools to allow you so easily read these into data objects that you can manipulate.
 
@@ -21,8 +27,60 @@ First we can read in a small table (aka database) that provides information abou
 DB = brickman_database() |>
   print()
 ```
+
 Your might be wondering "what are these variables?"  Some details can be found by calling `brickman_variables()`,
 
 ```{r layers}
 brickman_variables("all")
+```
+
+# Read Brickman model data into R
+
+Read in model data by first filtering the database to just the files you want.  It's important to keep in mind that to keep things simple you'll want to read in "shape" compatible groups.  For instance, it is complicated to read into one R object a dataset that mixes single-layer static variables (like depth) with multi-layer variables (like monthly SST).
+
+Let's start by reading in the static variables.
+```{r read_brickman}
+db = DB |>
+  dplyr::filter(interval == "static")
+static_vars = read_brickman(db)
+static_vars
+```
+
+OK, we read two static variable: `depth` and `mask`.  The printout shows a statistical summary of each variable including how many NAs (missing or "not available") values.  It also shows something about the geometry/dimensions. In this case our variables have just `x` (east-west) and `y` (south-north) dimensionalities.
+
+That's it.  Filter the database to what you want and then read the data.  And, now, we can do the usual stuff with the space-time arrays.  Of course, these are static variables meaning they don't change in time - there's no time-iness to them, but whatever.
+```{r plot_depth}
+plot(static_vars['depth'], axes = TRUE)
+```
+
+Let's try some monthly data - say RCP85 for 2075.
+
+```{r rcp85_2075}
+db = DB |>
+  dplyr::filter(scenario == "RCP85", 
+                year == 2075,
+                interval == "mon")
+x = read_brickman(db)
+x
+```
+
+Whoa!  Seven variables and now with a third dimension ("month").  Let's plot the time series for the sea floor temperature (`Tbtm`).
+
+```{r plot_Tbtm}
+plot(x['Tbtm'], axes = FALSE)
+```
+
+# Extract point data from a stars object
+
+We provide a small dataset of select observational buoys from the Gulf of Maine.  The data provides simple metadata and location information. For any of these buoys you can use the [NERACOOS Mariner's Dashboard](https://mariners.neracoos.org/) to click on a buoy such as [Buoy E01](https://mariners.neracoos.org/platform/E01) located off of the midcoast area.
+
+```{r buoys}
+buoys = gom_buoys()
+buoys
+```
+
+```{r plot_buoys}
+plot(x['Tbtm'] |> dplyr::filter(month == "Jan"), axes = FALSE, reset = FALSE)
+plot(sf::st_geometry(buoys), col = "orange", pch = 20, add = TRUE)
+text(buoys, labels = buoys$id, adj = c(1,1), col = "blue", cex = 0.8)
 ```

@@ -3,7 +3,125 @@ title: "Observations from OBIS"
 output: github_document
 ---
 
-```{r setup, include=FALSE}
+
+```{r setup, include=FALSE, warning = FALSE, error = FALSE}
 knitr::opts_chunk$set(echo = TRUE)
+path = "/mnt/ecocast/projects/ColbyForecasting/ColbyForecasting2025"
+orig_path = setwd(path)
+source("setup.R", local = knitr::knit_global())
+setwd(orig_path)
 ```
+Observational data for environmental forecasting can come from many sources. For exmple, nearly 2 decades ago Google used web searches to [forecast the spread of the flu](https://research.google/blog/google-flu-trends-gets-a-brand-new-engine/). There are also [systemic scientific surveys](https://www.fisheries.noaa.gov/national/science-data/research-surveys) where everything in every sample is documented. And then there are citizen science observations; these are not systematic and are obviously dependent not only upon the observers spotting something of interest but also dependent upon a report of the observation being made. There are tradeoffs to using each kind of dataset as they can vary widely in terms of quantity (number of observations) and quality (confidence in record). Sometimes when we forecast we actually use a blend of different observational data sources.  
+
+We'll be using the Ocean Biodiveersity Information System [OBIS](https://obis.org/) online database to quickly gather observational records for marine species.  You can access the data using the [interactive portal](https://mapper.obis.org/?taxonid=127405), or you can use various software tools for automated download, like the [robis R language package](https://iobis.github.io/robis/articles/getting-started.html). 
+
+Here we show code steps with code that you can try on you own species; we don't try to explain the details of the code itself.
+
+# Fetching species data
+We have written a small set of R functions to make fetching and using the data easier. We'll use the [ocean sunfish](https://duckduckgo.com/?t=ffab&q=mola+mola+fish&atb=v342-1&iax=images&ia=images) (scientific binomial name *Mola mola*) as our test case. 
+
+```{r fetch}
+mola = fetch_obis(scientificname = "Mola mola") |>
+  print()
+```
+
+> **NOTE** For each call to `fetch_obis()` data is downloaded and stored in your personal data directory.
+
+> **ANOTHER NOTE** `fetch_obis()` automatically subsets the global data to just the northwest Atlantic.  Your can override that subset - see the documentation for `fetch_obis()` in `functions/obis.R`.
+
+# Getting to know your observations
+
+An important thing to have under your belt is a strong acquaintance with your data.  Seriously, emulating sports fanatics as they do sports stats has high value when forecasting.  **Know thy data!** Let's look a simple summary of the table.
+
+```{r summary}
+summary(mola)
+```
+Summaries are quick, but work best with number-like data and are kind of useless for text-like data.  OK, a couple of things to notice...
+
+  + each column of the table gets some kind of summation depending upon the data type,
+  + when data is missing, R substitutes `NA` which stands for "not available",
+  + `year` covers 1932 through 2021 (and at least 7 dates are missing),
+  + at least once there was an `individualCount` of 25 *Mola mola* in one observation, and there are 318 missing counts,
+  + `month` is text-like data, but R knew to tally them up - that's surprising.
+  
+Let's summarize with other functions.
+
+```{r count_basis}
+count(mola, basisOfRecord)
+```
+For each basisOfRecord type we get a count (`n`) and a geometry which we'll ignore for now.
+
+Some observations are not simple [*in situ*](https://en.wikipedia.org/wiki/In_situ) observations.  Hmmmm, "PreservedSpecimen"? "NomenclaturalChecklist"? "Occurence"? What to think those?  At least they are small in number compared to "HumanObservation".
+
+Now let's take a look at the distribution of months.
+```{r count_month}
+count(mola, month)
+```
+
+Summer seems to be the time to spot a *Mola mola*! Those pesky missing dates (`NAs`) are still showing up. Let's look at that graphically by making a histogram (aka barplot).
+
+# Plotting
+
+```{r plot_month, warning = FALSE}
+ggplot(data = mola,                                # create the object
+       mapping = aes(x = month)) +                 # specify month along x-axis
+  geom_bar() +                                     # request a barplot
+  labs(title = "Monthly Mola mola observations")   # add a title
+```
+
+Aha! - definitely the numbers are up during the summer, but why is that? Do they migrate away in the colder season?  Or are the observers not observing (and reporting)?  Or is it a bit of both?  And darn those `NAs`.
+
+How about over the years?
+
+```{r plot_year, warning = FALSE}
+ggplot(data = mola,                                # create the object
+       mapping = aes(x = year)) +                  # specify year along x-axis
+  geom_bar() +                                     # request a barplot
+  labs(title = "Yearly Mola mola observations")    # add a title
+```
+
+So, the observations are bunched up in the more recent times. Why the gap?
+
+# Spatial plotting
+
+The obis data is spatial point data, that is each observation is coupled with location information.  We can leverage that to make some maps (spatial plots). Let's plot all of the points to see where the *Mola mola* occur. For this we might include a coastline.
+
+```{r sp_plot_all}
+coast = read_coastline()
+ggplot(data = mola) +       # create a plot object
+  geom_sf(alpha = 0.1,      # add the points with some tweaking of appearance
+          size = 0.7) +  
+  geom_sf(data = coast,     # add the coastline
+          col = "orange")
+```
+That's interesting, most of the observations fall within an "outer limit", and while there are patches in areas they really cover most of the area.  Let's look again but plotting just each month.
+
+```{r sp_plot_month}
+coast = read_coastline()
+ggplot(data = mola) +                  # create the plot
+  geom_sf(alpha = 0.1, size = 0.7) +   # request points
+  geom_sf(data = coast,                # add the coast
+          col = "orange") +
+  facet_wrap(~month)                   # make a montage by month
+```
+
+There's definitely a seasonal shift to the locations of the observations. But is that about the observer? Or the fish? Or both?
+
+# Filtering missing data
+
+Many datasets have missing data.  The remaining information about the observations still has value, but sometimes doing math-y steps with missing data can be a pain so it's best to remove those. Below we show how to remove the rows of observations that lack a proper `eventDate` (and therefore lack a proper `year` and `month`).
+
+```{r filter_eventDate}
+mola = mola |>
+  filter(!is.na(eventDate))
+summary(mola)
+```
+
+We can see that the 7-rows with missing `eventDate` have been removed. But what did we do?  Here's some pseudo-code...
+
+```
+start with the mola table, 
+  pass it to the filter function,
+  ask the filter function to keep all of the rows where eventDate is not NA
+make a summary of the new mola table
 

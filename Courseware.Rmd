@@ -21,7 +21,7 @@ Visit [Posit software](https://posit.co/downloads/) and download R and RStudio. 
 
 > Store your PAT like you would any password - secure to you but nobody else.
 
-# Fork the courseware
+# Fork the courseware repository
 
 With your browser, visit [https://github.com/BigelowLab/ColbyForecasting2025](https://github.com/BigelowLab/ColbyForecasting2025) and create your own [fork](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/fork-a-repo) of the repository.
 
@@ -35,10 +35,22 @@ Start RStudio/R and use the `File > New Project... > Version Control` menu choic
 
 We have stored the data in a compressed file stored on [Google Drive], download and unpack the directory.  Do not place the data directory in your project folder.  We suggest that you place it "next" to your project directory.
 
-# Edit the `setup.R` file
+# Configure your setup.
 
 Quite `RStudio` and start up a fresh session. Select the menu option `File > Open project` and select the project you just created.  In the `Files` double click the "setup.R" file.  Edit the value of the variable `ROOT_DATA_PATH` which is the last line of the file.  You should put in the path description for your recently downloaded and unpacked data directory. Save the file after making the edit.
 
-# Check your gut status
+# Check your git status
 
-If you have successfully edited, check out the `Git` panel.  Note the `git` has detected a change in your repository.  Check the box next to the file, and then select the "Commit" button.  In the dialog add a commit message, like "changed ROOT_DATA_PATH to my personal workspace" - some kind of a note to future yourself.  Then select the "Commit" button.  
+If you have successfully edited, check out the `Git` panel.  Note the `git` has detected a change in your repository.  Check the box next to the file, and then select the "Commit" button.  In the dialog add a commit message, like "changed ROOT_DATA_PATH to my personal workspace" - some kind of a note to future yourself.  Then select the "Commit" button.  Next select the "Push" option at upper right.  If that is successful it will be hard to tell.  You'll know if isn't successful because you will get alarming but harmless messages.  
+
+Navigate your browser to your own github account, and inspect the repository stored with github.  Does it reflect your changes?
+
+# Run the setup
+
+Back in `Rstudio`, in the "Console" pane type the following.
+
+```
+source("setup.R")
+```
+
+

@@ -15,7 +15,7 @@ attribution) is voluntary. The authors of Natural Earth have suggestions
 about [how to cite the
 data](https://www.naturalearthdata.com/about/terms-of-use/).
 
-\#’ Loading data into R
+# Loading data into R
 
 Here we show how to very simple load the data at three different
 resolutions (coarse, medium and detail). We have used the (rnaturalearth
@@ -35,6 +35,6 @@ plot(detail, col = "purple", lwd = 1, add = TRUE)
 
 ![](Coastlines_files/figure-gfm/unnamed-chunk-1-1.png)<!-- -->
 
-You can see that the coarse is very much cartoonish, but medium and
+You can see that the coarse is very much cartoon-ish, but medium and
 detail are pretty close. Because medium and detail are so close, we set
-the default to medium, but you can chose which makes sense for you.
+the default to **medium**, but you can chose which makes sense for you.

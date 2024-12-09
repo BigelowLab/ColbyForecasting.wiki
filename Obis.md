@@ -130,13 +130,14 @@ count(mola, basisOfRecord)
     ## 3 Occurrence                 1                          POINT (-65.2852 42.6243)
     ## 4 PreservedSpecimen        170 MULTIPOINT ((-67.05534 45.09908), (-66.35 45.133…
 
-For each basisOfRecord type we get a count (`n`) and a geometry which
+For each `basisOfRecord` type we get a count, `n`, and a geometry which
 we’ll ignore for now.
 
 Some observations are not simple [*in
 situ*](https://en.wikipedia.org/wiki/In_situ) observations. Hmmmm,
 “PreservedSpecimen”? “NomenclaturalChecklist”? “Occurence”? What to
-think those? At least they are small in number compared to
+think of those? If they are in an observational database, are they
+considered “presences”? At least they are small in number compared to
 “HumanObservation”.
 
 Now let’s take a look at the distribution of months.
@@ -216,15 +217,18 @@ ggplot(data = mola) +       # create a plot object
           col = "orange")
 ```
 
-![](Obis_files/figure-gfm/sp_plot_all-1.png)<!-- --> That’s interesting,
-most of the observations fall within an “outer limit”, and while there
-are patches in areas they really cover most of the area. Let’s look
-again but plotting just each month.
+![](Obis_files/figure-gfm/sp_plot_all-1.png)<!-- -->
+
+That’s interesting, most of the observations fall within an “outer
+limit”, and while there are patches in areas they really cover most of
+the area. Also, some of the observations have a pattern, like straight
+lines as if done on a survey. Let’s look again but plotting just each
+month.
 
 ``` r
 coast = read_coastline()
 ggplot(data = mola) +                  # create the plot
-  geom_sf(alpha = 0.1, size = 0.7) +   # request points
+  geom_sf(alpha = 0.1, size = 0.7) +   # add the points
   geom_sf(data = coast,                # add the coast
           col = "orange") +
   facet_wrap(~month)                   # make a montage by month
@@ -269,6 +273,7 @@ summary(mola)
 We can see that the 7-rows with missing `eventDate` have been removed.
 But what did we do? Here’s some pseudo-code…
 
-\`\`\` start with the mola table, pass it to the filter function, ask
-the filter function to keep all of the rows where eventDate is not NA
-make a summary of the new mola table
+    start with the mola table, 
+      pass it to the filter function,
+      ask the filter function to keep all of the rows where eventDate is not NA
+    make a summary of the new mola table

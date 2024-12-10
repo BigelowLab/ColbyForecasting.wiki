@@ -13,3 +13,5 @@
 [Coastlines](Coastlines)
 
 [Observations](Obis)
+
+[Plotting spatial data](Spatial)

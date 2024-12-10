@@ -130,13 +130,17 @@ ggplot() +
 ```
 
 
-How about zooming in on the buoys?  That requires 2 calls to `st_crop`: one for the array and one for the coast.
+How about zooming in on the buoys?  That requires 2 calls to `st_crop`: one for the array and one for the coast.  BUT, we want to crop not to each buoy (which would leave use with very few array cells with data), but rather to the bounding box of the buoys.  It's a subtle and important difference.
+
 
 ```{r ggplot_stars_cropped}
+buoy_box = st_bbox(buoys)
 ggplot() +
-  geom_stars(data = covars['SST'] |> slice("month", "Sep") |> st_crop(buoys)) +   
+  geom_stars(data = covars['SST'] |> slice("month", "Sep") |> st_crop(buoy_box)) +   
   geom_sf(data = buoys,
           mapping = aes(color = id)) +
-  geom_sf(data = st_crop(coast, buoys), 
+  geom_sf(data = st_crop(coast, buoy_box), 
           color = "orange")
 ```
+
+

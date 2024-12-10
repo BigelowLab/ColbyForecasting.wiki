@@ -6,6 +6,8 @@
 
 [Beginning with R](R-lessons)
 
+[Tabular data](tables)
+
 [Brickman Data](Brickman)
 
 [Coastlines](Coastlines)

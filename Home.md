@@ -2,5 +2,5 @@ Welcome to the ColbyForecasting2025 wiki!
 
 A graphic blueprint for forecasting... 
 
-<img src="modeling.png" width=70%>
+<img src="images/modeling.png" width=70%>
 

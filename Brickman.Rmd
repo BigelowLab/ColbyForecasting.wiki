@@ -5,7 +5,7 @@ output: github_document
 
 ```{r setup, include=FALSE, warning = FALSE}
 knitr::opts_chunk$set(echo = TRUE)
-path = "/mnt/ecocast/projects/ColbyForecasting/ColbyForecasting2025"
+path = "../ColbyForecasting2025"
 orig_path = setwd(path)
 source("setup.R", local = knitr::knit_global())
 setwd(orig_path)

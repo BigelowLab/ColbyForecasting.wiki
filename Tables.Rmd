@@ -1,0 +1,187 @@
+---
+title: "Tables"
+output: github_document
+---
+
+```{r setup, include=FALSE, warning = FALSE, error = FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+path = "../ColbyForecasting2025"
+orig_path = setwd(path)
+source("setup.R", local = knitr::knit_global())
+setwd(orig_path)
+```
+
+Tables show up in most data science programming languages; R language is no exception. Its useful to visualize a table as a single-page spreadsheet, with columns of data and a header row of column names.
+
+Here we load an example and print it (by simply typing its name).
+```{r iris}
+iris = read_iris()
+iris
+```
+
+You'll note that it prints that it is a "tibble".  That's a pun, I guess, on saying "table" 10 times fast. 
+
+There's so much you can do with tables (like tibbles) - learn more [here](https://dplyr.tidyverse.org/articles/dplyr.html)
+
+Anyway, let's identify the essential parts of a table. 
+
+# Table parts 
+
+Below you can see that each row is considered a "record" or "observation" while each column is considered a "variable" or "field". In addition we can see the data types. Row number are not actually part of the data, but they are printed as a visual convenience.
+
+```{r table_parts, echo=FALSE, fig.cap="Figure: Essential table parts", out.width = '100%'}
+knitr::include_graphics("images/table-parts.png")
+```
+
+Other data types you may encounter include...
+
++ `dbl` A floating point number like 7.1 or 3.14
++ `int` A whole integer like -14, 0 and 1001
++ `chr` A string- text- or character-type.  They all mean the same thing.
++ `fct` A factor, which is like a group membership
++ `Date` A date to the nearest whole day
++ `dtm` A date and time to the nearset, oh, geez, maybe microsecond?
++ `list` A list is a special container type - it can hold any old mix of things.
+
+You may encounter other data types along the way.
+
+# Selecting table columns 
+
+For more detailed info see `?select`.
+
+Often you only need a few of the variables (columns) in a table.  To pick out the desired columns you `select` them. 
+
+Think of selection as what you do at a buffet: you choose the wings and the rice, but you don't choose the kale and broccoli. 
+
+Two common ways to select are to (a) simply identify the columns by name or (b) provide a matching function that identifies the desired columns. 
+
+This is the first way - just name the columns you want.
+```{r table_select}
+iris |> select(Sepal.Width, Petal.Width)
+```
+
+And here is the way to do it with a matching function.  Here the matching function is looking at the end of each column name - looking for the pattern "Width".
+
+```{r table_select_match}
+iris |> select( ends_with("Width") )
+```
+
+You can even mix-and-match these tricks.  Here we simply rearrange the order of the columns using a series of selects.
+
+```{r table_select_reorder}
+iris |> select(Species,               # one per line
+               ends_with("Width"),    # to improve
+               ends_with("Length"))   # readability
+```
+
+Wooooo!
+
+# Filtering table rows 
+
+For more info see `?filter`.
+
+Filtering a table means you are chosing certain rows based upon one or more restrictions you establish. These restrictions are one of more TRUE/FALSE vectors that chooses (TRUE) or skips (FALSE) a given row.
+
+Below we filter the `iris` table so that we have only the rows where `Sepal.Length` is less than 5 (cm?).
+
+```{r table_filter}
+iris |> filter(Sepal.Length < 5)
+```
+
+We can make compound filters, say by excluding the `setosa` species using the "not" operate, which in R is `!`.  Fun fact, `!` is often pronounced "bang".
+
+```{r table_compound_filter}
+iris |> filter(Sepal.Length < 5, Species != "setosa")
+```
+
+# Slicing table rows 
+
+For more info see `?slice`.
+
+One other common row choosing tool is "slicing".  Slicing doesn't use logical restriction to find the rows you want.  Instead, slice is less elegant (but still very handy!) because you must provide the row numbers to slice out.
+
+Here we slice the 3rd, 5th and 7th rows,
+
+```{r table_slice}
+iris |> slice(c(3,5,7))
+```
+
+But we could also slice out a contiguous block of rows.
+
+```{r table_slice_contiguous}
+iris |> slice(15:20)
+```
+
+Be sure to check out the siblings of slice including `slice_min()`, `slice_max()`, `slice_sample()`, `slice_head()` and `slice_tail()`.
+
+# Plotting tables 
+
+For more info see `?ggplot2` and  [ggplot2 resources](https://ggplot2.tidyverse.org/).
+
+There are a number of ways to make graphics (aka plots) with tabular data. We prefer to use [ggplot2 resources](https://ggplot2.tidyverse.org/). `ggplot2` uses a system of layering graphical elements to build up a plot. Every `ggplot2` construct follows the same building pattern you see below. The `+` between layers literally adds the next layer to what you have already created.
+
+```
+a_base_layer() +
+  some_layer_of_points() +
+  maybe_a_layer_of_lines() +
+  oh_how_about_pretty_theme_controls() + 
+  extra_annotations_I_want_to_add() +
+  fiddle_with_the_axes()
+```
+
+## The base layer
+
+You usually (but not always!) provide the base layer with the core data and some clues as to how the data variables get "mapped" to the elements of the plot. Mapping provides a road map to answer questions like *"who goes on the x-axis?"*, *"who is on the y-axis?"* or *"is there any grouping of data to establish colors or point shapes?"*.
+
+Let's start with a simple scatter plot.  First the base layer.  You'll note that we specify the mapping using an intermediary funtion called `aes()` which is short for aesthetics.
+
+```{r base_layer, warning = FALSE}
+ggplot(data = iris,
+       mapping = aes(x = Sepal.Length, y = Sepal.Width))
+```
+
+OK!  Something happend!  But there's no data.  That's because there is wide range of plot types and `ggplot2` expects us to decide what.  So let's add a layer of plot symbols. When adding shapes to a plot (points, lines, text, etc) we will add geometries.  So to add points, we add `geom_point()`.
+
+```{r point_layer, warning = FALSE}
+ggplot(data = iris,
+       mapping = aes(x = Sepal.Length, y = Sepal.Width)) + 
+  geom_point()
+```
+Ah, there we are.  Now it would be nice if the points were colored by Species.  We edit the mapping to add a color aesthetic.
+
+```{r color_plot, warning = FALSE}
+ggplot(data = iris,
+       mapping = aes(x = Sepal.Length, y = Sepal.Width, color = Species)) + 
+  geom_point()
+```
+Aha!  We not only gain coloration by `Species`, but also a legend (sometimes called a key). In fact, we can specify more aesthetic mappings (which may or may not change the legend).
+
+```{r shape_color_plot, warning = FALSE}
+ggplot(data = iris,
+       mapping = aes(x = Sepal.Length, y = Sepal.Width, 
+                     color = Species, shape = Species)) + 
+  geom_point()
+```
+
+We can also split the three groups into separate plots - this is called faceting, like looking at a gem through it's different faces (facets).
+
+```{r facet_plot, warning = FALSE}
+ggplot(data = iris,
+       mapping = aes(x = Sepal.Length, y = Sepal.Width, 
+                     color = Species, shape = Species)) + 
+  geom_point() + 
+  facet_wrap(~Species)
+```
+
+Finally, we could add a caption for the data and a title.
+
+```{r annotate_plot, warning = FALSE}
+ggplot(data = iris,
+       mapping = aes(x = Sepal.Length, y = Sepal.Width, 
+                     color = Species, shape = Species)) + 
+  geom_point() + 
+  facet_wrap(~Species) +
+  labs(caption = "Attribution: E. Anderson 1935",
+       title = "Fun with Iris Plants")
+```
+

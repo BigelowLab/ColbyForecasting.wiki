@@ -52,10 +52,21 @@ directory (such as your home or documents directory.)
 
 # Fetch the data
 
-We have stored the data in a compressed file stored on \[Google Drive\],
-download and unpack the directory. Do not place the data directory in
-your project folder. We suggest that you place it “next” to your project
-directory.
+We have stored the data in a compressed file stored on at any one of the
+three links belwo, download and unpack the directory. Do not place the
+data directory in your project folder. We suggest that you place it
+“next” to your project directory.
+
+Use any one of the three links below to download the data.
+
+- [Bigelow Google
+  drive](https://drive.google.com/file/d/1dZEFNVlJRa3WGj4qhDcF3JUCb-6wHCTb/view?usp=sharing)
+
+- [Ben’s Google
+  drive](https://drive.google.com/file/d/1jc6fYlBAjdpGG_HzuRWjVq2SW_rtoe19/view?usp=sharing)
+
+- [Ben’s
+  Dropbox](https://www.dropbox.com/scl/fi/lq4aaylexppyk48ewunm4/ColbyForecasting2025_data.zip?rlkey=dbvo8fknvi6ifobqohdsng8wf&dl=0)
 
 # Configure your setup.
 

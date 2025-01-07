@@ -18,15 +18,16 @@ anyway.
 # Set up RStudio/R to work with git
 
 [Happy git with R](https://happygitwithr.com/) is a hands-on tutorial on
-how to set up `git` with your installation of `RStudio/R`. Once you have
-this set up it works seamlessly. You will face a choice between using a
-personal access token (PAT) or setting up `ssh keys`. Each provides a
-very secure way to access your github account without resorting to
-security-feeble passwords, and each has its own advantages. Unless you
-have already exchanged `ssh keys` with github we **strongly** suggest
-that you use a PAT.
+how to set up `git` with your installation of `RStudio/R`. [Pay close
+attention to this page](https://happygitwithr.com/https-pat#tldr). Once
+you have this set up it works seamlessly. You will face a choice between
+using `https` with a personal access token (PAT) or setting up
+`ssh keys`. Each provides a very secure way to access your github
+account without resorting to security-feeble passwords, and each has its
+own advantages. Unless you have already exchanged `ssh keys` with github
+we **strongly** suggest that you use a PAT.
 
-> Store your PAT like you would any password - secure to you but nobody
+> Store your PAT like you would any password - secure to you and nobody
 > else.
 
 # Fork the courseware repository

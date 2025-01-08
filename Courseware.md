@@ -97,3 +97,9 @@ repository stored with github. Does it reflect your changes?
 Back in `Rstudio`, in the “Console” pane type the following.
 
     source("setup.R")
+
+# macos users **note**
+
+You may discover that you need to update your X windowing software (this
+is the window system for the unix-y side of your OS). If so download and
+install from [xquartz.org](https://www.xquartz.org).

@@ -16,4 +16,6 @@
 
 [Plotting spatial data](Spatial)
 
+[git](git)
+
 [Quarto](Quarto)

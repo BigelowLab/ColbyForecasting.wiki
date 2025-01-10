@@ -58,15 +58,6 @@ Generally we use base graphics with spatial data, but sometimes we need
 the power of `ggplot2`, so below we present the two systems showing the
 same plots.
 
-<div class="callout-note">
-
-# ggplot2 refesher
-
-If you need a ggplot2 refresher be sure to checkout the [tabular data
-tutorial](https://github.com/BigelowLab/ColbyForecasting2025/wiki/tables).
-
-</div>
-
 ## Linestrings and Points
 
 ### Base graphics
@@ -81,9 +72,6 @@ plot(coast, col = "orange", axes = TRUE, reset = FALSE)
 plot(buoys, col = "green", pch = 20, cex = 2, add = TRUE)
 ```
 
-    ## Warning in plot.sf(buoys, col = "green", pch = 20, cex = 2, add = TRUE):
-    ## ignoring all but the first attribute
-
 ![](Spatial_files/figure-gfm/lp_base-1.png)<!-- --> Note that the extent
 of the map is set by the extent of the coastline data. We can override
 that by providing a spatial object the defines a new extent. In this
@@ -93,9 +81,6 @@ case we can use the buoys themselves.
 plot(coast, col = "orange", axes = TRUE, reset = FALSE, extent = buoys)
 plot(buoys, col = "green", pch = 20, cex = 2, add = TRUE)
 ```
-
-    ## Warning in plot.sf(buoys, col = "green", pch = 20, cex = 2, add = TRUE):
-    ## ignoring all but the first attribute
 
 ![](Spatial_files/figure-gfm/lp_base_extent-1.png)<!-- -->
 
@@ -110,6 +95,10 @@ plot(coast, col = "orange", add = TRUE)
 ![](Spatial_files/figure-gfm/lp_base_swap-1.png)<!-- -->
 
 ### ggplot2
+
+> Need a ggplot2 refesher? If you need a ggplot2 refresher be sure to
+> checkout the [tabular data
+> tutorial](https://github.com/BigelowLab/ColbyForecasting2025/wiki/tables).
 
 Here we start with the buoys, then we request that the buoys get
 colored, and finally we add the coastline. You can see that the graphics

@@ -178,7 +178,7 @@ iris |> filter(Sepal.Length < 5)
     ## # ℹ 12 more rows
 
 We can make compound filters, say by excluding the `setosa` species
-using the “not” operate, which in R is `!`. Fun fact, `!` is often
+using the “not” operator, which in R is `!`. Fun fact, `!` is often
 pronounced “bang”.
 
 ``` r

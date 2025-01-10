@@ -88,7 +88,7 @@ Below we filter the `iris` table so that we have only the rows where `Sepal.Leng
 iris |> filter(Sepal.Length < 5)
 ```
 
-We can make compound filters, say by excluding the `setosa` species using the "not" operate, which in R is `!`.  Fun fact, `!` is often pronounced "bang".
+We can make compound filters, say by excluding the `setosa` species using the "not" operator, which in R is `!`.  Fun fact, `!` is often pronounced "bang".
 
 ```{r table_compound_filter}
 iris |> filter(Sepal.Length < 5, Species != "setosa")

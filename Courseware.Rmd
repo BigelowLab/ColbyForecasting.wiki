@@ -61,7 +61,16 @@ Back in `Rstudio`, in the "Console" pane type the following.
 source("setup.R")
 ```
 
-# macos users **note**
+## `Windows` users note
+
+If running `source("setup.R")` is problematic, you may need to update or install your [RTools](https://cran.r-project.org/bin/windows/Rtools/rtools44/rtools.html). RTools are Windows-specific utilities.
+
+## `macos` users note
 
 You may discover that you need to update your X windowing software (this is the window system for the unix-y side of your OS).  If so download and install from [xquartz.org](https://www.xquartz.org).
+
+
+# Install `quarto`
+
+Last but not least please install [quarto](https://github.com/BigelowLab/ColbyForecasting2025/wiki/Quarto) 
 
